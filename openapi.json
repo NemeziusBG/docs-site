@@ -1,0 +1,375 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "NeoCurrency Raw Codes API",
+    "version": "1.9.9",
+    "x-logo": {
+      "url": "https://neocurrency.com/wp-content/themes/neocurrency/assets/images/temp/footer-logo@2x.png",
+      "altText": "NeoCurrency logo"
+    },
+    "description": " # Raw Codes by API\n\nWe offer the ability to receive Raw API codes. A Raw code is the underlying code which will be displayed to the end user, not the Reward code returned in other APIs.\n\nThe Raw codes endpoint will work with codes created from either the <code>/createordernow</code> or <code>/codes/create</code> endpoints as well as codes created by the dashboard interface directly. Please do note that some brands (and therefore the codes for them) are currently incompatible with the Raw API codes method. These codes will return an error stating as such if they are passed to the Raw codes endpoint.\n\nThe returned data will return as much information as possible about the underlying code, including a 3rd party secret, order_number, order_link, barcode information and expiration date (if applicable).\n\nThe overall flow of events is as follows:  \n\n<figure>\n\n![](../images/raw-codes-flow.png)\n\n<figcaption>Example email, activation page, and redemption page.</figcaption>\n</figure>\n"
+  },
+  "tags": [
+    {
+      "name": "Raw Codes"
+    },
+    {
+      "name": "Programs"
+    }
+  ],
+  "paths": {
+    "/get-raw-code": {
+      "post": {
+        "tags": [
+          "Raw Codes"
+        ],
+        "operationId": "Get Raw Code",
+        "description": "  This method is used to redeem a code and get the underlying code. Do note, that some brands are incompatible with this functionality and will return an error as such. In this case, the code will NOT be redeemed and must be redeemed via the standard <code>/activate-code</code> flow. \n  \n  Special attention should be paid if the client using the <code>/get-raw-code</code> endpoint has access to our pre-purchased buffer (please speak with your NeoCurrency account representative for further details) as in this case an additional field called <code>quantity_remaining</code> will be returned. This field denotes the remaining number of codes in the pre-purchased buffer which can be drawn upon at a more rapid rate then standard <code>/get-raw-code</code> brands. Do note, that if the <code>quantity_remaining</code> reaches 0, that means the pre-purchased buffer has been exhausted and further calls to <code>/get-raw-code</code> will go at the standard speed for the endpoint.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RawCodes.GetRawCodeResponse"
+                }
+              }
+            }
+          },
+          "308": {
+            "description": "The rest API will respond with such a code in the event of attempting to connect to the rest API via http instead of https."
+          },
+          "401": {
+            "description": "Access is unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response401"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response500"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RawCodes.GetRawCodeRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/programs/create": {
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "operationId": "Create Program",
+        "description": "This method is used to create a new program or project. A program represents a collection of campaigns and has the following attributes:\n\n- **Status**: The program can be either `active` or `complete`. An `active` program is currently running and can be modified, while a `complete` program is finalized and cannot be changed.\n- **Campaigns**: Each program can contain one or more campaigns. Campaigns are individual initiatives or promotions tied to the program, and they draw funds from the program's balance.\n\n When creating a program, you must provide a name, description and status. Once created, the program can be associated with campaigns to manage funds and track progress.\n\n<figure>\n\n![](../images/program-flow.png)\n\n<figcaption>Example program creation flow.</figcaption>\n</figure>\n",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Programs.CreateProgramResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access is unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response401"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response422"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response500"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Programs.CreateProgramRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseModel": {
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 42
+          },
+          "created_at": {
+            "type": "string <date-time>, ISO9075 compliant",
+            "example": "2018-01-04 15:18:09"
+          },
+          "updated_at": {
+            "type": "string <date-time>, ISO9075 compliant",
+            "example": "2018-01-05 10:36:18"
+          }
+        }
+      },
+      "RawCodes.GetRawCodeRequest": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "738050b91e8ed9a067ce234f3824e99366e26548",
+            "description": "the code returned ordering endpoints. Codes created via the dashboard interface can also be used here. Some brands are incompatible with <code>/get-raw-code</code> and will return an error if they are tried. In that case, the code is NOT redeemed and the standard flow of <code>/activate-code/:code</code> should be used."
+          }
+        }
+      },
+      "RawCodes.GetRawCodeResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "code_uuid",
+          "campaign_brands_id",
+          "brand_id",
+          "code_secret",
+          "code_secret_active_date",
+          "order_number",
+          "order_link",
+          "barcode_string",
+          "barcode_format",
+          "pin",
+          "expiry_date",
+          "quantity_remaining"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "738050b91e8ed9a067ce234f3824e99366e26548"
+          },
+          "code_uuid": {
+            "type": "string",
+            "example": "9dab119017f181daa3e90a1f71784614202302201015552"
+          },
+          "campaign_brands_id": {
+            "type": "integer",
+            "example": 125777
+          },
+          "brand_id": {
+            "type": "integer",
+            "example": 623
+          },
+          "code_secret": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "code_secret_active_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "order_number": {
+            "type": "string",
+            "example": "1551051454121783"
+          },
+          "order_link": {
+            "type": "string",
+            "example": "G9A8-6J3C4A-2RAN"
+          },
+          "barcode_string": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "barcode_format": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "pin": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "quantity_remaining": {
+            "type": "integer",
+            "example": 1249
+          }
+        }
+      },
+      "Programs.CreateProgramRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "New Program"
+          },
+          "description": {
+            "type": "string",
+            "example": "This is a new program"
+          },
+          "status": {
+            "type": "integer",
+            "example": 1,
+            "description": "The status of the program. Use `1` for active."
+          }
+        }
+      },
+      "Programs.CreateProgramResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "You have successfully created a program with ID: 1!"
+          }
+        }
+      },
+      "Response401": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Unauthenticated"
+          }
+        },
+        "allOf": [
+          {
+            "type": "object",
+            "description": ""
+          }
+        ],
+        "description": "The rest API will respond with a JSON object containing the following properties:\n- error: \"Unauthenticated\"."
+      },
+      "Response422": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "type": "object",
+            "description": ""
+          }
+        ],
+        "description": "The rest API will respond with an array of JSON objects, each of them, containing the following properties:\n- name_of_the_problem_field: array of validation error messages"
+      },
+      "Response500": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "500 Internal Server Error."
+          }
+        },
+        "description": "The rest API will respond with a JSON object containing the following properties:\n- error: \"500 Internal Server Error.\"."
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://redeem.yourdigitalreward.com/api/sandbox/",
+      "description": "Sandbox API endpoint",
+      "variables": {}
+    },
+    {
+      "url": "https://redeem.yourdigitalreward.com/api/",
+      "description": "Production API endpoint",
+      "variables": {}
+    }
+  ]
+}
